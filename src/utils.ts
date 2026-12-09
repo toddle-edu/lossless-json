@@ -8,14 +8,63 @@ export function isInteger(value: string): boolean {
 const INTEGER_REGEX = /^-?[0-9]+$/
 
 /**
- * Test whether a string contains a number
- * http://stackoverflow.com/questions/13340717/json-numbers-regular-expression
+ * Test whether a string contains a number, following the number grammar of
+ * the JSON specification (RFC 8259, section 6):
+ *
+ *   [ "-" ] ( "0" | nonzero-digit *digit ) [ "." 1*digit ] [ ( "e" | "E" ) [ "+" | "-" ] 1*digit ]
  */
 export function isNumber(value: string): boolean {
-  return NUMBER_REGEX.test(value)
+  let index = 0
+
+  if (value[index] === '-') {
+    index++
+  }
+
+  // integer part: a single zero, or a nonzero digit followed by any digits
+  if (value[index] === '0') {
+    index++
+  } else if (isDigit(value, index) && value[index] !== '0') {
+    index = skipDigits(value, index)
+  } else {
+    return false
+  }
+
+  // optional fraction: a dot followed by at least one digit
+  if (value[index] === '.') {
+    const fractionStart = index + 1
+    index = skipDigits(value, fractionStart)
+    if (index === fractionStart) {
+      return false
+    }
+  }
+
+  // optional exponent: e or E, an optional sign, and at least one digit
+  if (value[index] === 'e' || value[index] === 'E') {
+    index++
+    if (value[index] === '+' || value[index] === '-') {
+      index++
+    }
+    const exponentStart = index
+    index = skipDigits(value, exponentStart)
+    if (index === exponentStart) {
+      return false
+    }
+  }
+
+  return index === value.length
 }
 
-const NUMBER_REGEX = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/
+function isDigit(value: string, index: number): boolean {
+  const code = value.charCodeAt(index)
+  return code >= 48 && code <= 57 // '0' to '9'
+}
+
+function skipDigits(value: string, index: number): number {
+  while (isDigit(value, index)) {
+    index++
+  }
+  return index
+}
 
 /**
  * Test whether a string can be safely represented with a number

@@ -3,8 +3,10 @@
  */
 export declare function isInteger(value: string): boolean;
 /**
- * Test whether a string contains a number
- * http://stackoverflow.com/questions/13340717/json-numbers-regular-expression
+ * Test whether a string contains a number, following the number grammar of
+ * the JSON specification (RFC 8259, section 6):
+ *
+ *   [ "-" ] ( "0" | nonzero-digit *digit ) [ "." 1*digit ] [ ( "e" | "E" ) [ "+" | "-" ] 1*digit ]
  */
 export declare function isNumber(value: string): boolean;
 /**
